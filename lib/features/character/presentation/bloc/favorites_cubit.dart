@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/favorites_repository.dart';
 import '../../domain/character_model.dart';
-import '../../../../common/platform/export_result.dart';
 
 class FavoritesCubit extends Cubit<List<CharacterModel>?> {
   FavoritesCubit(this._repo) : super(null) {
@@ -26,6 +25,4 @@ class FavoritesCubit extends Cubit<List<CharacterModel>?> {
     _pending = update.catchError((Object _) {});
     return update;
   }
-
-  Future<ExportResult> export() => _repo.export(state!);
 }

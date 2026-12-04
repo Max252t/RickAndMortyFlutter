@@ -126,7 +126,7 @@ class _CharacterListState extends State<_CharacterList> {
       itemCount: state.items.length + (showFooter ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) => index < state.items.length
-          ? CharacterCard(character: state.items[index])
+          ? CharacterCard(character: state.items[index], showFavorite: true)
           : _Footer(state: state),
     );
   }

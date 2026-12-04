@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:catalog_storage/catalog_storage.dart';
+import 'character_storage.dart';
 
 import '../dto/stored_character_dto.dart';
 import '../mappers/stored_character_mapper.dart';
@@ -17,16 +17,14 @@ abstract interface class ILocalCharacterDataSource {
 }
 
 class LocalCharacterDataSource implements ILocalCharacterDataSource {
-  late final _database = CatalogDatabase.open();
-  Future<void> _write(String key, String json) async =>
-      (await _database).catalog.put(CatalogEntry(key, json));
+  final _storage = CharacterStorage();
   static const _favorites = 'characters.favorites';
   static String _page(String query, int page) => 'characters.page.$page.$query';
   static String _detail(int id) => 'characters.detail.$id';
 
   Future<T?> _read<T>(String key, T Function(dynamic) decode) async {
     try {
-      final value = (await (await _database).catalog.find(key))?.payload;
+      final value = await _storage.read(key);
       return value == null ? null : decode(jsonDecode(value));
     } catch (_) {
       return null;
@@ -48,7 +46,7 @@ class LocalCharacterDataSource implements ILocalCharacterDataSource {
   );
   @override
   Future<void> savePage(String query, int page, CharacterPageModel value) =>
-      _write(
+      _storage.write(
         _page(query, page),
         jsonEncode({
           'items': value.items.map((c) => c.toStored()).toList(),
@@ -63,11 +61,13 @@ class LocalCharacterDataSource implements ILocalCharacterDataSource {
   );
   @override
   Future<void> saveCharacter(CharacterModel value) =>
-      _write(_detail(value.id), jsonEncode(value.toStored()));
+      _storage.write(_detail(value.id), jsonEncode(value.toStored()));
   @override
   Future<List<CharacterModel>> readFavorites() async =>
       await _read(_favorites, _items) ?? [];
   @override
-  Future<void> saveFavorites(List<CharacterModel> values) =>
-      _write(_favorites, jsonEncode(values.map((c) => c.toStored()).toList()));
+  Future<void> saveFavorites(List<CharacterModel> values) => _storage.write(
+    _favorites,
+    jsonEncode(values.map((c) => c.toStored()).toList()),
+  );
 }

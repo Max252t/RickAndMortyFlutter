@@ -8,10 +8,17 @@ import 'package:rickandmortyflutter/features/character/presentation/view/widgets
 
 import '../../../../../common/layout/catalog_layout.dart';
 
+import 'favorite_button.dart';
+
 class CharacterCard extends StatelessWidget {
-  const CharacterCard({super.key, required this.character});
+  const CharacterCard({
+    super.key,
+    required this.character,
+    this.showFavorite = false,
+  });
 
   final CharacterModel character;
+  final bool showFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +50,7 @@ class CharacterCard extends StatelessWidget {
               ],
             ),
           ),
+          if (showFavorite) FavoriteButton(character: character),
         ],
       ),
     );
