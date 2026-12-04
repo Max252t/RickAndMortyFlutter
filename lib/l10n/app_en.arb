@@ -1,5 +1,12 @@
 {
   "@@locale": "en",
+  "favorites": "Favorites",
+  "cachedData": "Showing saved data",
+  "selectCharacter": "Select a character on the left",
+  "emptyFavorites": "No favorite characters yet",
+  "addFavorite": "Add to favorites",
+  "removeFavorite": "Remove from favorites",
+  "favoriteFailed": "Could not save this change",
   "appTitle": "Rick and Morty",
   "actionToggleTheme": "Toggle theme",
   "actionToggleLanguage": "Change language",

@@ -5,8 +5,11 @@ import 'package:rickandmortyflutter/features/character/domain/character_model.da
 import 'package:rickandmortyflutter/features/character/domain/character_page_model.dart';
 import 'package:rickandmortyflutter/features/character/domain/i_character_repository.dart';
 
+import 'data_sources/local_character_data_source.dart';
+
 final class CharacterRepository implements ICharacterRepository {
-  const CharacterRepository(this._dataSource);
+  const CharacterRepository(this._dataSource, this._local);
+  final ILocalCharacterDataSource _local;
 
   final ICharacterDataSource _dataSource;
 
@@ -22,15 +25,40 @@ final class CharacterRepository implements ICharacterRepository {
         page: page,
         name: name.trim(),
       );
-      return dto.toModel();
+      final result = dto.toModel();
+      await _local.savePage(name.trim(), page, result);
+      return result;
     } on NotFoundException {
+      await _local.savePage(name.trim(), page, CharacterPageModel.empty);
       return CharacterPageModel.empty;
+    } on LoadException catch (error) {
+      if (error is! NoConnectionException && error is! TimeoutLoadException) {
+        rethrow;
+      }
+      final saved = await _local.readPage(name.trim(), page);
+      if (saved == null) rethrow;
+      return saved;
     }
   }
 
   @override
-  Future<CharacterModel> getCharacter(int id) async =>
-      (await _dataSource.getCharacter(id)).toModel();
+  Future<CharacterModel> getCharacter(int id) async {
+    try {
+      final result = (await _dataSource.getCharacter(id)).toModel();
+      await _local.saveCharacter(result);
+      return result;
+    } on LoadException catch (error) {
+      if (error is! NoConnectionException && error is! TimeoutLoadException) {
+        rethrow;
+      }
+      final saved = await _local.readCharacter(id);
+      if (saved != null) return saved;
+      for (final entry in await _local.readFavorites()) {
+        if (entry.id == id) return entry;
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<List<CharacterModel>> getResidents(

@@ -13,16 +13,31 @@ import 'package:rickandmortyflutter/features/character/presentation/bloc/list/ch
 import 'package:rickandmortyflutter/features/character/presentation/bloc/list/character_list_event.dart';
 import 'package:rickandmortyflutter/l10n/app_localizations.dart';
 
+import 'package:rickandmortyflutter/common/settings/settings_storage.dart';
+
+import 'features/character/data/data_sources/local_character_data_source.dart';
+import 'features/character/data/favorites_repository.dart';
+import 'features/character/presentation/bloc/favorites_cubit.dart';
+
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({super.key, required this.settings});
+  final SettingsStorage settings;
 
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
+        RepositoryProvider<ILocalCharacterDataSource>(
+          create: (_) => LocalCharacterDataSource(),
+        ),
+        RepositoryProvider(
+          create: (context) =>
+              FavoritesRepository(context.read<ILocalCharacterDataSource>()),
+        ),
         RepositoryProvider<ICharacterRepository>(
-          create: (_) => CharacterRepository(
+          create: (context) => CharacterRepository(
             NetworkCharacterDataSource(CharacterApi(DioClient.create())),
+            context.read<ILocalCharacterDataSource>(),
           ),
         ),
       ],
@@ -33,9 +48,14 @@ class App extends StatelessWidget {
                 CharacterListBloc(context.read<ICharacterRepository>())
                   ..add(const CharacterListStarted()),
           ),
-          BlocProvider(create: (_) => ThemeBloc()),
+          BlocProvider(
+            create: (context) =>
+                FavoritesCubit(context.read<FavoritesRepository>()),
+          ),
+          BlocProvider(create: (_) => ThemeBloc(settings)),
           BlocProvider(
             create: (_) => LocaleBloc(
+              settings,
               AppLocalizations.supportedLocales,
               system: WidgetsBinding.instance.platformDispatcher.locale,
             ),
