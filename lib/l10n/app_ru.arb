@@ -1,5 +1,17 @@
 {
   "@@locale": "ru",
+  "favorites": "Избранное",
+  "cachedData": "Показаны сохранённые данные",
+  "selectCharacter": "Выберите персонажа слева",
+  "exportFavorites": "Экспортировать избранное",
+  "savedFile": "Файл сохранён:",
+  "downloadedFile": "Файл скачан",
+  "exportFailed": "Не удалось экспортировать файл",
+  "exportUnsupported": "Экспорт недоступен на этой платформе",
+  "emptyFavorites": "В избранном пока нет персонажей",
+  "addFavorite": "Добавить в избранное",
+  "removeFavorite": "Убрать из избранного",
+  "favoriteFailed": "Не удалось сохранить изменение",
   "appTitle": "Рик и Морти",
   "@appTitle": {
     "description": "Заголовок в шапке и во вкладке браузера"

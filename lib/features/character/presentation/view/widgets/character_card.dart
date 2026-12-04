@@ -6,6 +6,8 @@ import 'package:rickandmortyflutter/features/character/presentation/view/widgets
 import 'package:rickandmortyflutter/features/character/presentation/view/widgets/character_avatar.dart';
 import 'package:rickandmortyflutter/features/character/presentation/view/widgets/status_label.dart';
 
+import '../../../../../common/layout/catalog_layout.dart';
+
 class CharacterCard extends StatelessWidget {
   const CharacterCard({super.key, required this.character});
 
@@ -15,7 +17,14 @@ class CharacterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return CardSurface(
-      onTap: () => context.push(AppRoutes.detail(character.id)),
+      onTap: () {
+        final path = AppRoutes.detail(character.id);
+        if (CatalogLayout.isWide(context)) {
+          context.go(path);
+        } else {
+          context.push(path);
+        }
+      },
       child: Row(
         spacing: 16,
         children: [

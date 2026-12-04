@@ -16,6 +16,7 @@ final class CharacterListLoaded extends CharacterListState {
     this.items, {
     required super.query,
     required this.nextPage,
+    this.fromCache = false,
     this.isLoadingMore = false,
     this.loadMoreError,
   });
@@ -23,6 +24,7 @@ final class CharacterListLoaded extends CharacterListState {
   final List<CharacterModel> items;
   final int? nextPage;
   final bool isLoadingMore;
+  final bool fromCache;
   final LoadException? loadMoreError;
 }
 

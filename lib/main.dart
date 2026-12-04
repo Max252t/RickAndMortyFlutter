@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:rickandmortyflutter/app.dart';
 
-void main() {
-  runApp(const App());
+import 'package:rickandmortyflutter/common/settings/settings_storage.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final settings = await SettingsStorage.open();
+  runApp(App(settings: settings));
 }

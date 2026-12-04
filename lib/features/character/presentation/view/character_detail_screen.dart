@@ -16,6 +16,9 @@ import 'package:rickandmortyflutter/features/character/presentation/view/widgets
 import 'package:rickandmortyflutter/features/character/presentation/view/widgets/status_label.dart';
 import 'package:rickandmortyflutter/l10n/app_localizations.dart';
 
+import 'widgets/favorite_button.dart';
+import '../../../../common/layout/catalog_layout.dart';
+
 class CharacterDetailScreen extends StatelessWidget {
   const CharacterDetailScreen({super.key, required this.id});
 
@@ -28,6 +31,7 @@ class CharacterDetailScreen extends StatelessWidget {
           CharacterDetailBloc(context.read<ICharacterRepository>())
             ..add(CharacterDetailOpened(id)),
       child: AppScaffold(
+        showSettings: !CatalogLayout.isWide(context),
         body: BlocBuilder<CharacterDetailBloc, CharacterDetailState>(
           builder: (context, state) => switch (state) {
             CharacterDetailLoading() => const Center(
@@ -83,6 +87,7 @@ class _DetailContent extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineMedium,
               ),
+              FavoriteButton(character: character),
               StatusLabel(character: character),
               Section(title: l10n.sectionInfo),
               Column(

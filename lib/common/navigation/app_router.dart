@@ -3,11 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:rickandmortyflutter/common/widgets/app_scaffold.dart';
 import 'package:rickandmortyflutter/common/widgets/centered_message.dart';
 import 'package:rickandmortyflutter/features/character/presentation/view/character_detail_screen.dart';
-import 'package:rickandmortyflutter/features/character/presentation/view/character_list_screen.dart';
 import 'package:rickandmortyflutter/l10n/app_localizations.dart';
+
+import '../../features/character/presentation/view/favorites_screen.dart';
+import '../layout/catalog_layout.dart';
 
 abstract final class AppRoutes {
   static const String list = '/';
+  static const favorites = '/favorites';
   static String detail(int id) => '/character/$id';
 }
 
@@ -21,22 +24,31 @@ abstract final class AppRouter {
     return GoRouter(
       initialLocation: AppRoutes.list,
       routes: [
-        GoRoute(
-          path: AppRoutes.list,
-          pageBuilder: (context, state) =>
-              _page(state, const CharacterListScreen()),
+        ShellRoute(
+          builder: (context, state, child) => CatalogLayout(child: child),
           routes: [
             GoRoute(
-              path: 'character/:id',
-              pageBuilder: (context, state) {
-                final id = int.tryParse(state.pathParameters['id']!);
-                return _page(
-                  state,
-                  id == null
-                      ? const _NotFoundScreen()
-                      : CharacterDetailScreen(id: id),
-                );
-              },
+              path: AppRoutes.list,
+              pageBuilder: (context, state) =>
+                  _page(state, const CatalogHome()),
+              routes: [
+                GoRoute(
+                  path: 'favorites',
+                  builder: (context, state) => const FavoritesScreen(),
+                ),
+                GoRoute(
+                  path: 'character/:id',
+                  pageBuilder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id']!);
+                    return _page(
+                      state,
+                      id == null
+                          ? const _NotFoundScreen()
+                          : CharacterDetailScreen(key: ValueKey(id), id: id),
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),

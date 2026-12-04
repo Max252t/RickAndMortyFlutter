@@ -41,6 +41,7 @@ class CharacterListBloc extends Bloc<CharacterListEvent, CharacterListState> {
             : CharacterListLoaded(
                 page.items,
                 query: query,
+                fromCache: page.fromCache,
                 nextPage: page.hasMore ? 2 : null,
               ),
       );
@@ -63,6 +64,7 @@ class CharacterListBloc extends Bloc<CharacterListEvent, CharacterListState> {
         current.items,
         query: current.query,
         nextPage: nextPage,
+        fromCache: current.fromCache,
         isLoadingMore: true,
       ),
     );
@@ -76,6 +78,7 @@ class CharacterListBloc extends Bloc<CharacterListEvent, CharacterListState> {
         CharacterListLoaded(
           [...current.items, ...page.items],
           query: current.query,
+          fromCache: current.fromCache || page.fromCache,
           nextPage: page.hasMore ? nextPage + 1 : null,
         ),
       );
@@ -86,6 +89,7 @@ class CharacterListBloc extends Bloc<CharacterListEvent, CharacterListState> {
           current.items,
           query: current.query,
           nextPage: nextPage,
+          fromCache: current.fromCache,
           loadMoreError: error,
         ),
       );
