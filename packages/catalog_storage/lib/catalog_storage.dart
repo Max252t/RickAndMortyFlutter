@@ -24,6 +24,6 @@ abstract class CatalogDao {
 @Database(version: 1, entities: [CatalogEntry])
 abstract class CatalogDatabase extends FloorDatabase {
   CatalogDao get catalog;
-  static Future<CatalogDatabase> open() =>
-      $FloorCatalogDatabase.databaseBuilder('catalog.db').build();
+  static Future<CatalogDatabase> open(String path) =>
+      $FloorCatalogDatabase.databaseBuilder(path).build();
 }

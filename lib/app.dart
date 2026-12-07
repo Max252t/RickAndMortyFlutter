@@ -17,6 +17,7 @@ import 'package:rickandmortyflutter/common/settings/settings_storage.dart';
 
 import 'features/character/data/data_sources/local_character_data_source.dart';
 import 'features/character/data/favorites_repository.dart';
+import 'features/character/domain/i_favorites_repository.dart';
 import 'features/character/presentation/bloc/favorites_cubit.dart';
 
 class App extends StatelessWidget {
@@ -30,7 +31,7 @@ class App extends StatelessWidget {
         RepositoryProvider<ILocalCharacterDataSource>(
           create: (_) => LocalCharacterDataSource(),
         ),
-        RepositoryProvider(
+        RepositoryProvider<IFavoritesRepository>(
           create: (context) =>
               FavoritesRepository(context.read<ILocalCharacterDataSource>()),
         ),
@@ -50,7 +51,7 @@ class App extends StatelessWidget {
           ),
           BlocProvider(
             create: (context) =>
-                FavoritesCubit(context.read<FavoritesRepository>()),
+                FavoritesCubit(context.read<IFavoritesRepository>()),
           ),
           BlocProvider(create: (_) => ThemeBloc(settings)),
           BlocProvider(

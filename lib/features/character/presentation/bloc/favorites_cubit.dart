@@ -1,13 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../data/favorites_repository.dart';
+import '../../../../common/platform/export_result.dart';
+import '../../domain/i_favorites_repository.dart';
 import '../../domain/character_model.dart';
 
 class FavoritesCubit extends Cubit<List<CharacterModel>?> {
   FavoritesCubit(this._repo) : super(null) {
     _pending = _load();
   }
-  final FavoritesRepository _repo;
+  final IFavoritesRepository _repo;
   late Future<void> _pending;
   Future<void> _load() async {
     emit(await _repo.load());
@@ -25,4 +26,6 @@ class FavoritesCubit extends Cubit<List<CharacterModel>?> {
     _pending = update.catchError((Object _) {});
     return update;
   }
+
+  Future<ExportResult> export() => _repo.export(state!);
 }

@@ -1,7 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
 
-import '../../domain/character_model.dart';
-
 part 'stored_character_dto.g.dart';
 
 @JsonSerializable(createToJson: true)
@@ -23,10 +21,10 @@ class StoredCharacterDto {
   });
   final int id;
   final String name;
-  final CharacterStatus status;
+  final StoredCharacterStatus status;
   final String species;
   final String type;
-  final CharacterGender gender;
+  final StoredCharacterGender gender;
   final int? originId;
   final String originName;
   final int? locationId;
@@ -38,3 +36,7 @@ class StoredCharacterDto {
       _$StoredCharacterDtoFromJson(json);
   Map<String, dynamic> toJson() => _$StoredCharacterDtoToJson(this);
 }
+
+enum StoredCharacterStatus { alive, dead, unknown }
+
+enum StoredCharacterGender { female, male, genderless, unknown }

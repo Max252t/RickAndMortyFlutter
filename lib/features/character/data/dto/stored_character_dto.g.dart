@@ -13,13 +13,13 @@ StoredCharacterDto _$StoredCharacterDtoFromJson(Map<String, dynamic> json) =>
         name: $checkedConvert('name', (v) => v as String),
         status: $checkedConvert(
           'status',
-          (v) => $enumDecode(_$CharacterStatusEnumMap, v),
+          (v) => $enumDecode(_$StoredCharacterStatusEnumMap, v),
         ),
         species: $checkedConvert('species', (v) => v as String),
         type: $checkedConvert('type', (v) => v as String),
         gender: $checkedConvert(
           'gender',
-          (v) => $enumDecode(_$CharacterGenderEnumMap, v),
+          (v) => $enumDecode(_$StoredCharacterGenderEnumMap, v),
         ),
         originId: $checkedConvert('originId', (v) => (v as num?)?.toInt()),
         originName: $checkedConvert('originName', (v) => v as String),
@@ -39,10 +39,10 @@ Map<String, dynamic> _$StoredCharacterDtoToJson(StoredCharacterDto instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'status': _$CharacterStatusEnumMap[instance.status]!,
+      'status': _$StoredCharacterStatusEnumMap[instance.status]!,
       'species': instance.species,
       'type': instance.type,
-      'gender': _$CharacterGenderEnumMap[instance.gender]!,
+      'gender': _$StoredCharacterGenderEnumMap[instance.gender]!,
       'originId': instance.originId,
       'originName': instance.originName,
       'locationId': instance.locationId,
@@ -52,15 +52,15 @@ Map<String, dynamic> _$StoredCharacterDtoToJson(StoredCharacterDto instance) =>
       'created': instance.created.toIso8601String(),
     };
 
-const _$CharacterStatusEnumMap = {
-  CharacterStatus.alive: 'alive',
-  CharacterStatus.dead: 'dead',
-  CharacterStatus.unknown: 'unknown',
+const _$StoredCharacterStatusEnumMap = {
+  StoredCharacterStatus.alive: 'alive',
+  StoredCharacterStatus.dead: 'dead',
+  StoredCharacterStatus.unknown: 'unknown',
 };
 
-const _$CharacterGenderEnumMap = {
-  CharacterGender.female: 'female',
-  CharacterGender.male: 'male',
-  CharacterGender.genderless: 'genderless',
-  CharacterGender.unknown: 'unknown',
+const _$StoredCharacterGenderEnumMap = {
+  StoredCharacterGender.female: 'female',
+  StoredCharacterGender.male: 'male',
+  StoredCharacterGender.genderless: 'genderless',
+  StoredCharacterGender.unknown: 'unknown',
 };
