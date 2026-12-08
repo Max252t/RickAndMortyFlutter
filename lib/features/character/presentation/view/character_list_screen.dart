@@ -20,6 +20,7 @@ class CharacterListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
+      showFavorites: true,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final side = math.max(
@@ -31,6 +32,15 @@ class CharacterListScreen extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.fromLTRB(side, 16, side, 0),
                 child: const SearchField(),
+              ),
+              BlocBuilder<CharacterListBloc, CharacterListState>(
+                builder: (context, state) =>
+                    state is CharacterListLoaded && state.fromCache
+                    ? Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Text(AppLocalizations.of(context).cachedData),
+                      )
+                    : const SizedBox.shrink(),
               ),
               Expanded(
                 child: BlocBuilder<CharacterListBloc, CharacterListState>(
@@ -116,7 +126,7 @@ class _CharacterListState extends State<_CharacterList> {
       itemCount: state.items.length + (showFooter ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) => index < state.items.length
-          ? CharacterCard(character: state.items[index])
+          ? CharacterCard(character: state.items[index], showFavorite: true)
           : _Footer(state: state),
     );
   }

@@ -5,8 +5,13 @@ import 'package:rickandmortyflutter/features/character/domain/character_model.da
 import 'package:rickandmortyflutter/features/character/domain/character_page_model.dart';
 import 'package:rickandmortyflutter/features/character/domain/i_character_repository.dart';
 
+import 'data_sources/local_character_data_source.dart';
+import 'dto/stored_character_page_dto.dart';
+import 'mappers/stored_character_mapper.dart';
+
 final class CharacterRepository implements ICharacterRepository {
-  const CharacterRepository(this._dataSource);
+  const CharacterRepository(this._dataSource, this._local);
+  final ILocalCharacterDataSource _local;
 
   final ICharacterDataSource _dataSource;
 
@@ -17,20 +22,58 @@ final class CharacterRepository implements ICharacterRepository {
     required int page,
     String name = '',
   }) async {
+    final query = name.trim();
     try {
-      final dto = await _dataSource.getCharacters(
-        page: page,
-        name: name.trim(),
+      final dto = await _dataSource.getCharacters(page: page, name: query);
+      final result = dto.toModel();
+      await _local.savePage(
+        query,
+        page,
+        StoredCharacterPageDto(
+          items: [for (final item in result.items) item.toStored()],
+          hasMore: result.hasMore,
+        ),
       );
-      return dto.toModel();
+      return result;
     } on NotFoundException {
+      await _local.savePage(
+        query,
+        page,
+        const StoredCharacterPageDto(items: [], hasMore: false),
+      );
       return CharacterPageModel.empty;
+    } on LoadException catch (error) {
+      if (error is! NoConnectionException && error is! TimeoutLoadException) {
+        rethrow;
+      }
+      final saved = await _local.readPage(query, page);
+      if (saved == null) rethrow;
+      return CharacterPageModel(
+        items: [for (final item in saved.items) item.toModel()],
+        hasMore: saved.hasMore,
+        fromCache: true,
+      );
     }
   }
 
   @override
-  Future<CharacterModel> getCharacter(int id) async =>
-      (await _dataSource.getCharacter(id)).toModel();
+  Future<CharacterModel> getCharacter(int id) async {
+    try {
+      final result = (await _dataSource.getCharacter(id)).toModel();
+      await _local.saveCharacter(result.toStored());
+      return result;
+    } on LoadException catch (error) {
+      if (error is! NoConnectionException && error is! TimeoutLoadException) {
+        rethrow;
+      }
+      final saved = await _local.readCharacter(id);
+      if (saved != null) return saved.toModel();
+      for (final entry in await _local.readFavorites()) {
+        if (entry.id == id) return entry.toModel();
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<List<CharacterModel>> getResidents(

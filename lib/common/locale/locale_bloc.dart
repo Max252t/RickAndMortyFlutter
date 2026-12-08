@@ -3,11 +3,15 @@ import 'dart:ui';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rickandmortyflutter/common/locale/locale_event.dart';
 
+import 'package:rickandmortyflutter/common/settings/settings_storage.dart';
+
 class LocaleBloc extends Bloc<LocaleEvent, Locale> {
-  LocaleBloc(this._supported, {required Locale system})
+  final SettingsStorage settings;
+  LocaleBloc(this.settings, this._supported, {required Locale system})
     : super(
         _supported.firstWhere(
-          (locale) => locale.languageCode == system.languageCode,
+          (locale) =>
+              locale.languageCode == (settings.language ?? system.languageCode),
           orElse: () => _supported.first,
         ),
       ) {
@@ -16,10 +20,11 @@ class LocaleBloc extends Bloc<LocaleEvent, Locale> {
 
   final List<Locale> _supported;
 
-  void _onToggled(LocaleToggled event, Emitter<Locale> emit) {
+  Future<void> _onToggled(LocaleToggled event, Emitter<Locale> emit) async {
     final index = _supported.indexWhere(
       (locale) => locale.languageCode == state.languageCode,
     );
     emit(_supported[(index + 1) % _supported.length]);
+    await settings.saveLanguage(state);
   }
 }
